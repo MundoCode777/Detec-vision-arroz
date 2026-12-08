@@ -1,8 +1,8 @@
 import 'disease_type.dart';
 
 class DetectionResult {
-  /// Confianza mínima para considerar fiable un diagnóstico (60 %).
-  static const double minConfidence = 0.6;
+  /// Confianza mínima para considerar fiable un diagnóstico (40 %).
+  static const double minConfidence = 0.4;
 
   final DiseaseType disease;
   final double confidence; // de 0.0 a 1.0

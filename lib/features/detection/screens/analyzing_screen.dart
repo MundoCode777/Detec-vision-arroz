@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../history/providers/history_provider.dart';
+import '../../results/screens/result_screen.dart';
 import '../providers/detection_provider.dart';
 
 class AnalyzingScreen extends StatefulWidget {
@@ -48,15 +50,37 @@ class _AnalyzingScreenState extends State<AnalyzingScreen>
 
   Future<void> _run() async {
     final detection = context.read<DetectionProvider>();
-    final ok = await detection.analyze();
+    final history = context.read<HistoryProvider>();
 
+    final ok = await detection.analyze();
     if (!mounted) return;
-    if (ok) {
-      Navigator.pushReplacementNamed(context, AppRoutes.result);
-    } else {
+
+    if (!ok) {
       AppSnackbar.show(
         context,
         detection.errorMessage ?? 'No se pudo analizar la imagen.',
+        isError: true,
+      );
+      Navigator.pop(context);
+      return;
+    }
+
+    try {
+      final saved = await history.saveResult(detection.result!);
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(
+        context,
+        AppRoutes.result,
+        arguments: ResultScreenArgs(
+          analysisId: saved.id,
+          fromNewAnalysis: true,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        'El análisis terminó, pero no se pudo guardar en el historial.',
         isError: true,
       );
       Navigator.pop(context);
@@ -101,11 +125,15 @@ class _AnalyzingScreenState extends State<AnalyzingScreen>
                       fit: StackFit.expand,
                       children: [
                         if (path != null)
-                          Image.file(File(path), fit: BoxFit.cover),
+                          Image.file(
+                            File(path),
+                            fit: BoxFit.cover,
+                            cacheWidth: 600,
+                          ),
                         Container(color: Colors.black.withValues(alpha: 0.12)),
                         AnimatedBuilder(
                           animation: _scan,
-                          builder: (_, __) => Align(
+                          builder: (_, _) => Align(
                             alignment: Alignment(0, -1 + 2 * _scan.value),
                             child: Container(
                               height: 3,

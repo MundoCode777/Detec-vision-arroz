@@ -62,7 +62,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
             end: _focused ? AppColors.primary : AppColors.textLight,
           ),
           duration: const Duration(milliseconds: 200),
-          builder: (_, color, __) => Icon(widget.icon, color: color),
+          builder: (_, color, _) => Icon(widget.icon, color: color),
         ),
         suffixIcon: widget.isPassword
             ? IconButton(

@@ -59,6 +59,43 @@ class AuthService {
     }
   }
 
+  /// Cambia el nombre visible del usuario (necesita internet).
+  Future<void> updateName(String name) async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthFailure('No hay una sesión iniciada.');
+    try {
+      await user.updateDisplayName(name);
+      await user.reload();
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_mapError(e.code));
+    }
+  }
+
+  /// Vuelve a pedir la contraseña actual y luego guarda la nueva.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      throw const AuthFailure('No hay una sesión iniciada.');
+    }
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: currentPassword,
+      );
+      await user.reauthenticateWithCredential(credential);
+      await user.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        throw const AuthFailure('La contraseña actual no es correcta.');
+      }
+      throw AuthFailure(_mapError(e.code));
+    }
+  }
+
   Future<void> logout() => _auth.signOut();
 
   String _mapError(String code) {
@@ -79,6 +116,8 @@ class AuthService {
         return 'Demasiados intentos. Intenta de nuevo más tarde.';
       case 'network-request-failed':
         return 'Sin conexión. Revisa tu internet.';
+      case 'requires-recent-login':
+        return 'Por seguridad, vuelve a iniciar sesión e inténtalo otra vez.';
       default:
         return 'Ocurrió un error. Intenta nuevamente.';
     }

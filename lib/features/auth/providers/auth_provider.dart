@@ -44,6 +44,22 @@ class AuthProvider extends ChangeNotifier {
     return _run(() => _service.sendPasswordReset(email));
   }
 
+  Future<bool> updateName(String name) {
+    return _run(() => _service.updateName(name));
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    return _run(
+      () => _service.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      ),
+    );
+  }
+
   Future<void> logout() => _service.logout();
 
   Future<bool> _run(Future<void> Function() action) async {

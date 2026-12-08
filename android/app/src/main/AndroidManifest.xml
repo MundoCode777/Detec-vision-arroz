@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Solo se usa para iniciar sesión con Firebase. El análisis funciona sin internet. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="flutter_application_1"
+        android:label="ArrozVision"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

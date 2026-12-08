@@ -24,14 +24,12 @@ class DetectionProvider extends ChangeNotifier {
   bool get isSimulated => _classifier.isSimulated;
 
   /// Abre la cámara o la galería. Devuelve true si se eligió una imagen.
+  /// Se usa el archivo original, sin reescalar ni recomprimir, para que
+  /// el modelo reciba la foto igual que durante el entrenamiento.
   Future<bool> pickImage(ImageSource source) async {
     _errorMessage = null;
     try {
-      final file = await _picker.pickImage(
-        source: source,
-        maxWidth: 1600,
-        imageQuality: 90,
-      );
+      final file = await _picker.pickImage(source: source);
       if (file == null) return false; // el usuario canceló
 
       _imagePath = file.path;

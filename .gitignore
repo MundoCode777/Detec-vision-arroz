@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firma de la app (NUNCA subir a git)
+/android/key.properties
+key.properties
+*.jks
+*.keystore
+
+# Entrenamiento del modelo (dataset, .venv y scripts): se maneja aparte
+/entrenamiento/

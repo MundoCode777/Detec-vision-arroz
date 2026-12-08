@@ -11,11 +11,15 @@ import 'features/auth/screens/forgot_password_screen.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/screens/register_screen.dart';
 import 'features/auth/screens/splash_screen.dart';
-import 'features/detection/data/mock_disease_classifier.dart';
+import 'features/detection/data/tflite_disease_classifier.dart';
 import 'features/detection/providers/detection_provider.dart';
 import 'features/detection/screens/analyzing_screen.dart';
 import 'features/detection/screens/image_preview_screen.dart';
+import 'features/history/data/analysis_repository.dart';
+import 'features/history/providers/history_provider.dart';
+import 'features/help/screens/help_screen.dart';
 import 'features/home/screens/home_screen.dart';
+import 'features/profile/screens/profile_screen.dart';
 import 'features/results/screens/result_screen.dart';
 import 'firebase_options.dart';
 
@@ -44,6 +48,10 @@ class MyApp extends StatelessWidget {
         return const AnalyzingScreen();
       case AppRoutes.result:
         return const ResultScreen();
+      case AppRoutes.profile:
+        return const ProfileScreen();
+      case AppRoutes.help:
+        return const HelpScreen();
       case AppRoutes.splash:
       default:
         return const SplashScreen();
@@ -55,10 +63,16 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthService())),
-        // Cuando exista el modelo real, aquí se cambia por
-        // TfliteDiseaseClassifier() y nada más.
         ChangeNotifierProvider(
-          create: (_) => DetectionProvider(MockDiseaseClassifier()),
+          create: (_) => DetectionProvider(TfliteDiseaseClassifier()),
+        ),
+        // El historial sigue al usuario que inició sesión.
+        ChangeNotifierProxyProvider<AuthProvider, HistoryProvider>(
+          create: (_) => HistoryProvider(AnalysisRepository()),
+          update: (_, auth, history) {
+            history!.setUser(auth.user?.uid);
+            return history;
+          },
         ),
       ],
       child: MaterialApp(
@@ -72,8 +86,8 @@ class MyApp extends StatelessWidget {
             settings: settings,
             transitionDuration: const Duration(milliseconds: 450),
             reverseTransitionDuration: const Duration(milliseconds: 350),
-            pageBuilder: (_, __, ___) => page,
-            transitionsBuilder: (_, animation, __, child) {
+            pageBuilder: (_, _, _) => page,
+            transitionsBuilder: (_, animation, _, child) {
               final curved = CurvedAnimation(
                 parent: animation,
                 curve: Curves.easeOutCubic,

@@ -9,4 +9,6 @@ class AppRoutes {
   static const String preview = '/preview';
   static const String analyzing = '/analyzing';
   static const String result = '/result';
+  static const String profile = '/profile';
+  static const String help = '/help';
 }
